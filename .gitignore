@@ -1,0 +1,17 @@
+build/
+node_modules/
+.DS_Store
+
+# Never in public
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p8
+*.p12
+secrets/
+*.mp4
+*.webm
+*.mjpeg
+*.pt

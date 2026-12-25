@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- This page may load files only from itself and from the one folder its face tracker is in. What comes from there is held
+     against a fingerprint before it may run, and once it is there the page forbids itself to load or send anything more: track.js. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; connect-src 'self' blob: https://cdn.jsdelivr.net/npm/@mediapipe/; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Teach your browser to read your lips</title>
+<meta name="description" content="Mouth five phrases without a sound. A minute later this page tries to tell them apart. Your video never leaves your device.">
+<link rel="canonical" href="https://lips.plancodeship.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PlanCodeShip">
+<meta property="og:url" content="https://lips.plancodeship.com/">
+<meta property="og:title" content="Teach your browser to read your lips">
+<meta property="og:description" content="Mouth five phrases without a sound. A minute later this page tries to tell them apart. Your video never leaves your device.">
+<meta property="og:image" content="https://lips.plancodeship.com/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A drawn pair of lips beside the words: Teach your browser to read your lips.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbf6f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#181214" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-step="welcome">
+<header>
+  <a class="brand" href="/">Lips</a>
+  <a href="https://blogs.plancodeship.com/teaching-a-mac-to-read-my-lips">How a Mac learned whole sentences</a>
+</header>
+
+<main>
+  <div class="stage" id="stage" data-state="idle">
+    <canvas id="mouth" role="img" aria-label="A drawn mouth silently says a phrase"></canvas>
+    <p id="cue" aria-hidden="true"></p>
+    <canvas id="trace" aria-hidden="true"></canvas>
+  </div>
+
+  <section id="welcome" class="panel">
+    <h1>Teach your browser to read your lips</h1>
+    <p class="lead">Mouth <span id="howmany">five</span> phrases without a sound, three times each. A minute later this page tries to tell them apart.</p>
+    <p class="row"><button id="start" class="main">Turn on the camera</button> <button id="watch" class="link">No camera? Watch a drawn mouth do it</button></p>
+    <p id="wait" role="status"></p>
+    <p id="trouble" class="bad" role="alert" hidden></p>
+    <p class="soft">The page needs your camera to see your lips, and no microphone. Your video and your lip movements stay on this device. It loads about 7 MB the first time.</p>
+    <fieldset id="sets">
+      <legend>Your phrases</legend>
+      <label><input type="radio" name="set" value="everyday" checked> Everyday</label>
+      <label><input type="radio" name="set" value="alike"> Look-alikes</label>
+      <label><input type="radio" name="set" value="own"> My own</label>
+    </fieldset>
+    <ul id="chosen" class="chips"></ul>
+    <div id="own" hidden></div>
+    <p id="setnote" class="soft" hidden></p>
+  </section>
+
+  <section id="teach" class="panel" hidden>
+    <p class="soft" id="round"></p>
+    <h2>Mouth this without a sound</h2>
+    <p class="phrase" id="prompt" aria-live="polite"></p>
+    <ol id="grid" class="grid"></ol>
+    <p class="row"><button id="redo" disabled>Redo the last one</button> <button id="pause">Pause</button></p>
+    <p id="hint" class="soft" role="status"></p>
+  </section>
+
+  <section id="try" class="panel" hidden>
+    <p class="soft" id="report"></p>
+    <h2>Now mouth any of them</h2>
+    <div aria-live="polite" aria-atomic="true"><p class="phrase" id="guess">…</p><p id="sure" class="soft"></p></div>
+    <ul id="bars" class="bars"></ul>
+    <p class="row"><button id="test" class="main">Test it</button> <button id="more">Teach it more</button></p>
+    <p id="alike" class="soft"></p>
+  </section>
+
+  <section id="exam" class="panel" hidden>
+    <p class="soft" id="count"></p>
+    <h2>Mouth this. The page has to guess it from your lips</h2>
+    <p class="phrase" id="asked" aria-live="polite"></p>
+    <ol id="marks" class="marks"></ol>
+    <p id="last" class="soft" role="status"></p>
+  </section>
+
+  <section id="score" class="panel" hidden>
+    <h2 aria-describedby="result luck">How well it read your lips</h2>
+    <p class="big" id="result"></p>
+    <p id="luck" class="lead"></p>
+    <ul id="missed" class="soft"></ul>
+    <p class="row"><a id="share" class="main button" target="_blank" rel="noopener">Post your score on X</a> <button id="copy">Copy it</button> <button id="again">Teach it more</button> <button id="fresh" class="link">Start over</button></p>
+    <p id="still" class="soft" role="status"></p>
+  </section>
+  <p id="aside" class="unseen" role="status"></p>
+</main>
+
+<section class="about" aria-labelledby="what">
+  <h2 id="what">What this is, and what it is not</h2>
+  <dl>
+    <div><dt>It learns only from you</dt><dd>It starts without a single example. The ones you give it are all it compares with, and it forgets them when you close the page. The part that finds your lips is Google’s and was trained on other people.</dd></div>
+    <div><dt>It picks from your list</dt><dd>It can only answer with one of your phrases, or with “none of them”. It cannot read free speech, yours or anyone else’s.</dd></div>
+    <div><dt>Your video stays with you</dt><dd>Your video, your lip movements and your phrases are sent to nobody. Cloudflare delivers this page, and jsDelivr delivers Google’s face tracker once you turn on the camera. Both see your internet address, as with any website. After that, the page forbids itself to load or send anything more. Go offline, for example with airplane mode, and see that it still works.</dd></div>
+    <div><dt>Some words look the same</dt><dd>“Pat”, “bat” and “mat” are the same on the lips. “Olive juice” is an old joke, because it looks like “I love you”. Try the look-alikes and see whether the page can tell.</dd></div>
+    <div><dt>Whole sentences are harder</dt><dd>A Mac learned to read free sentences, too. That took hundreds of examples and a far bigger model, not this one. <a href="https://blogs.plancodeship.com/teaching-a-mac-to-read-my-lips">Read what worked and what did not.</a></dd></div>
+  </dl>
+</section>
+
+<footer>
+  <p>Made by <a href="https://plancodeship.com">PlanCodeShip</a>. The points on the face come from Google’s <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker">MediaPipe</a> (<a href="licence.txt">Apache 2.0</a>). The idea of teaching a device your own silent phrases is older: see <a href="https://arxiv.org/abs/2302.05907">LipLearner</a>.</p>
+</footer>
+<noscript>This page needs JavaScript, because everything happens in your browser.</noscript>
+<video id="video" playsinline muted aria-hidden="true" tabindex="-1"></video>
+</body>
+</html>

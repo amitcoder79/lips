@@ -1,0 +1,114 @@
+:root {
+	color-scheme: light dark;
+	--paper: #fbf6f3; --ink: #22171a; --soft: #6b5c60; --line: #e6dad6; --edge: #948085; --wash: #f4e2de;
+	--lip: #d64a5c; --strong: #b23347; --on: #ffffff; --good: #1b7447; --bad: #a8261d;
+	font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	color: var(--ink);
+	background: var(--paper);
+	-webkit-text-size-adjust: 100%;
+}
+@media (prefers-color-scheme: dark) { /* Written out, because light-dark() is unknown to an iPhone with iOS 16. */
+	:root {
+		--paper: #181214; --ink: #f8efee; --soft: #b8a6aa; --line: #3a2c30; --edge: #7a676c; --wash: #281b1f;
+		--lip: #ee6b7b; --strong: #ee6b7b; --on: #23090e; --good: #67c793; --bad: #f0897f;
+	}
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; min-height: 100dvh; padding: 0 max(20px, env(safe-area-inset-left)) env(safe-area-inset-bottom); }
+header, main, .about, footer { max-width: 1120px; margin-inline: auto; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--lip); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 60px; font-size: 15px; }
+header a { padding: 12px 0; }
+.brand { font-size: 20px; font-weight: 750; letter-spacing: -.02em; text-decoration: none; }
+
+main { display: grid; gap: clamp(20px, 4vw, 56px); padding-block: clamp(8px, 3vw, 40px) 40px; }
+@media (min-width: 900px) { main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; min-height: min(640px, calc(100dvh - 120px)); } }
+h1, h2, p, ul, ol, dl, dd { margin: 0; padding: 0; }
+h1 { font-size: clamp(2.3rem, 5.4vw, 3.9rem); line-height: 1.03; letter-spacing: -.035em; font-weight: 760; text-wrap: balance; }
+h2 { font-size: 1.12rem; line-height: 1.35; font-weight: 650; }
+.panel { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.lead { font-size: 1.16rem; line-height: 1.5; text-wrap: pretty; }
+.soft { color: var(--soft); font-size: 15px; text-wrap: pretty; }
+.bad { color: var(--bad); }
+#wait:empty, #still:empty { margin-top: -18px; } /* It has to be there before it speaks, but not to be seen. */
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.bad button { min-height: 40px; padding: 6px 14px; margin-top: 6px; }
+
+/* The mouth, live or drawn, and under it the movement that is all the page keeps. */
+.stage { position: relative; border-radius: 28px; overflow: hidden; background: var(--wash); outline: 3px solid transparent; outline-offset: 5px; transition: outline-color .2s; }
+.stage canvas { display: block; width: 100%; }
+#mouth { aspect-ratio: 4 / 3; }
+#trace { height: 64px; border-top: 1px solid var(--line); background: var(--paper); color: var(--lip); caret-color: var(--soft); }
+.stage[data-state="idle"] #trace { display: none; }
+.stage[data-state="ready"] { outline-color: var(--lip); }
+.stage[data-state="moving"] { outline-color: var(--ink); }
+.stage[data-state="done"] { outline-color: var(--good); }
+#cue { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 8px 18px; border-radius: 99px; background: color-mix(in srgb, var(--paper) 92%, transparent); font-weight: 650; text-align: center; }
+.stage[data-state="idle"] #cue { bottom: 24px; min-height: 42px; }
+#cue:empty { display: none; }
+#cue b { font-weight: inherit; opacity: .28; transition: opacity .15s; }
+#cue b.said { opacity: 1; }
+#video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; left: 0; bottom: 0; }
+
+/* Controls. */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+button, .button { font: inherit; font-size: 16px; font-weight: 600; color: var(--ink); background: none; border: 1.5px solid var(--line); border-radius: 14px; min-height: 48px; padding: 10px 20px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+button:hover, .button:hover { border-color: var(--strong); }
+button:disabled { opacity: .45; cursor: default; border-color: var(--line); }
+.main { background: var(--strong); border-color: var(--strong); color: var(--on); }
+.main:hover { filter: brightness(1.08); }
+.link { border: 0; padding: 10px 4px; color: var(--soft); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 10px; }
+[tabindex="-1"]:focus { outline: none; }
+fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+legend { padding: 0; margin-bottom: 8px; font-weight: 650; }
+fieldset label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--line); border-radius: 99px; cursor: pointer; font-size: 16px; }
+fieldset label:has(:checked) { border-color: var(--strong); background: var(--wash); }
+fieldset label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+input[type="radio"] { accent-color: var(--strong); margin: 0; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 16px; color: var(--soft); }
+#own { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+#own input { font: inherit; font-size: 16px; width: 100%; min-height: 46px; padding: 8px 14px; color: var(--ink); background: var(--paper); border: 1.5px solid var(--edge); border-radius: 12px; }
+
+/* Teaching, trying and testing. */
+.phrase { font-size: clamp(2.1rem, 5.2vw, 3.6rem); line-height: 1.08; letter-spacing: -.03em; font-weight: 740; min-height: 1.1em; text-wrap: balance; overflow-wrap: anywhere; }
+.phrase.none { color: var(--soft); font-size: clamp(1.4rem, 3.4vw, 2.1rem); min-height: 1.7em; display: flex; align-items: center; }
+.grid { list-style: none; display: grid; gap: 6px; }
+.grid li { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 16px; color: var(--soft); }
+.grid li[aria-current] { color: var(--ink); font-weight: 650; }
+.grid span { display: inline-flex; gap: 7px; flex: none; }
+.grid i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--edge); }
+.grid i.on { background: var(--lip); border-color: var(--lip); }
+.bars { list-style: none; display: grid; gap: 8px; }
+.bars li { display: grid; grid-template-columns: minmax(0, 8.6em) 1fr; gap: 12px; align-items: center; font-size: 15px; color: var(--soft); }
+.bars li.best { color: var(--ink); font-weight: 650; }
+.bars div { height: 10px; border-radius: 9px; background: var(--wash); overflow: hidden; }
+.bars div::after { content: ""; display: block; height: 100%; width: 100%; border-radius: 9px; background: var(--lip); transform-origin: left; transform: scaleX(var(--p, 0)); transition: transform .25s; }
+.marks { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.marks li { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--edge); display: grid; place-items: center; font-weight: 700; font-size: 16px; }
+.marks li.right { background: var(--good); border-color: var(--good); color: var(--paper); }
+.marks li.wrong { border-color: var(--bad); color: var(--bad); }
+.big { font-size: clamp(4rem, 13vw, 8rem); line-height: .95; letter-spacing: -.05em; font-weight: 780; font-variant-numeric: tabular-nums; }
+#missed { list-style: none; }
+
+.about { border-top: 1px solid var(--line); padding-block: 44px; }
+.about h2 { font-size: 1.5rem; letter-spacing: -.02em; margin-bottom: 22px; }
+.about dl { display: grid; gap: 24px clamp(24px, 5vw, 64px); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+dt { font-weight: 650; }
+dd { color: var(--soft); text-wrap: pretty; }
+footer { border-top: 1px solid var(--line); padding-block: 24px 40px; color: var(--soft); font-size: 15px; }
+@media (max-width: 899px) {
+	/* While the camera is on, the words come first: next to the camera of a phone, and above the mouth. */
+	body:not([data-step="welcome"]):not([data-step="score"]) .stage { order: 2; }
+	body:not([data-step="welcome"]) :is(.about, footer) { display: none; }
+	/* The camera of a phone is at the top, so the words that say what to do stand at the top of the picture. */
+	body:not([data-step="welcome"]):not([data-step="score"]) #cue { top: 12px; bottom: auto; }
+	#mouth { aspect-ratio: 3 / 2; }
+	header a:last-child { font-size: 14px; }
+}
+@media (min-width: 560px) and (max-width: 899px) and (max-height: 500px) { /* A phone on its side. */
+	main { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+	body:not([data-step="welcome"]):not([data-step="score"]) .stage { order: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

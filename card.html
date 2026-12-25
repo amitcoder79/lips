@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- The picture that is shown when the page is shared: 1200 by 630. See README.md for how it becomes src/share.png. -->
+<html lang="en"><head><meta charset="utf-8"><title>Share card</title>
+<style>
+	html, body { margin: 0; }
+	body { width: 1200px; height: 630px; display: grid; grid-template-columns: 560px 1fr; align-items: center; background: #fbf6f3; color: #22171a; font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+	.mouth { height: 630px; background: #f4e2de; position: relative; }
+	canvas { width: 560px; height: 560px; }
+	.mouth p { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); margin: 0; padding: 12px 30px; border-radius: 99px; background: #fbf6f3; font-size: 34px; font-weight: 650; white-space: nowrap; }
+	.mouth b { font-weight: inherit; opacity: .3; }
+	.text { padding: 0 56px 0 60px; }
+	h1 { font-size: 76px; line-height: 1.02; letter-spacing: -.04em; font-weight: 770; margin: 0 0 26px; }
+	.text p { font-size: 29px; line-height: 1.35; color: #6b5c60; margin: 0; }
+	.text strong { color: #b23347; font-weight: 650; }
+</style></head>
+<body>
+<div class="mouth"><canvas id="c" width="1120" height="1120"></canvas><p>five more <b>minutes</b></p></div>
+<div class="text"><h1>Teach your browser to read your lips</h1><p>Five phrases, no sound, about a minute. <strong>lips.plancodeship.com</strong></p></div>
+<script type="module">
+	import { draw } from "./src/drawn.js";
+	const ctx = document.getElementById("c").getContext("2d");
+	ctx.scale(2, 2);
+	draw(ctx, { open: 0.2, wide: 0.55, out: 0.05 }, 560, 560, { lip: "#d9515f", shade: "#bf3b4d", inside: "#4a1019", teeth: "#fff8f3", tongue: "#b0404f" });
+	document.title = "ready";
+</script>
+</body></html>
